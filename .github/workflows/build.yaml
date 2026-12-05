@@ -155,7 +155,7 @@ jobs:
           exit 1
 
       - name: Generate coverage report
-        uses: danielpalme/ReportGenerator-GitHub-Action@5f3701a41d14548c9b8e575a5c235230e515cbc0 # 5
+        uses: danielpalme/ReportGenerator-GitHub-Action@bda4c92e3cde8c572c3ab830ed5caf08ed157460 # 5
         with:
           reports: ${{ github.workspace }}/coverage/**/coverage.cobertura.xml
           targetdir: ${{ github.workspace }}/coverage/report
@@ -991,7 +991,7 @@ jobs:
 
       # Draft first: with immutable releases, softprops/action-gh-release publishes before uploading and fails with "Cannot upload asset ... to an immutable release"
       - name: Create pre-release (draft)
-        uses: softprops/action-gh-release@8a0cd651e5b2365bd640854a3fa5dfc70e4875f3 # v3
+        uses: softprops/action-gh-release@88b783939ccdbabad21b9a37510aed7fad5f2e60 # v3
         with:
           tag_name: v${{ steps.version.outputs.version }}-pre.${{ github.run_number }}
           name: v${{ steps.version.outputs.version }}-pre.${{ github.run_number }}
