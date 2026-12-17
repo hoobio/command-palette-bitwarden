@@ -586,7 +586,9 @@ internal sealed partial class BitwardenCliService
 
       // A CancellationToken will not interrupt a blocking pipe read; the timeout kill closes the pipe and unblocks it.
       var readTask = process.StandardOutput.ReadLineAsync();
-      var finished = await Task.WhenAny(readTask, Task.Delay(CliVersionTimeoutMs));
+      using var timeout = new CancellationTokenSource();
+      var finished = await Task.WhenAny(readTask, Task.Delay(CliVersionTimeoutMs, timeout.Token));
+      await timeout.CancelAsync();
       if (finished != readTask)
       {
         DebugLogService.Log("Status", $"bw --version timed out after {CliVersionTimeoutMs / 1000}s (exe: {CliExecutable})");

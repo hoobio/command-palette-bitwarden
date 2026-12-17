@@ -27,7 +27,7 @@ permissions:
   pull-requests: write
 
 env:
-  DOTNET_SDK_VERSION: "10.0.x"
+  DOTNET_SDK_VERSION: "11.0.x"
   SOLUTION_PATH: HoobiBitwardenCommandPaletteExtension.slnx
   PROJECT_PATH: HoobiBitwardenCommandPaletteExtension/HoobiBitwardenCommandPaletteExtension.csproj
   APPXMANIFEST_PATH: HoobiBitwardenCommandPaletteExtension/Package.appxmanifest

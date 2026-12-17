@@ -18,7 +18,7 @@ VS Code task **Build, Kill & Deploy (Debug x64)** (`.vscode/tasks.json`) runs th
 dotnet build .\HoobiBitwardenCommandPaletteExtension\HoobiBitwardenCommandPaletteExtension.csproj -c Debug /p:Platform=x64
 
 # 3. Register the loose layout, then restart PowerToys
-$out = '.\HoobiBitwardenCommandPaletteExtension\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64'
+$out = '.\HoobiBitwardenCommandPaletteExtension\bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64'
 New-Item -ItemType Directory -Force "$out\Assets" | Out-Null
 Copy-Item "$out\..\..\..\..\..\Assets\*" "$out\Assets" -Recurse -Force
 Add-AppxPackage -Register -Path "$out\AppxManifest.xml" -ForceUpdateFromAnyVersion
@@ -50,7 +50,7 @@ When deploying from a worktree, **always remove-then-register and then verify** 
 ```powershell
 # 1. Remove any existing Dev registration (wherever it points), then register from THIS worktree
 Get-AppxPackage -Name 'Hoobi.BitwardenCommandPaletteExtension.Dev' | Remove-AppxPackage -ErrorAction SilentlyContinue
-$out = "<worktree>\HoobiBitwardenCommandPaletteExtension\bin\x64\Debug\net10.0-windows10.0.26100.0\win-x64"
+$out = "<worktree>\HoobiBitwardenCommandPaletteExtension\bin\x64\Debug\net11.0-windows10.0.26100.0\win-x64"
 Add-AppxPackage -Register -Path "$out\AppxManifest.xml" -ForceUpdateFromAnyVersion
 
 # 2. VERIFY (do not skip): identity must be .Dev and InstallLocation must be your worktree bin
