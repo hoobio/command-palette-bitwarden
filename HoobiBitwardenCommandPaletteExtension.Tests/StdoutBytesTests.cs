@@ -17,7 +17,7 @@ public class StdoutBytesTests
     return (svc, factory);
   }
 
-  private static JsonElement Value(string json) => JsonDocument.Parse(json).RootElement.GetProperty("v");
+  private static JsonElement Value(string json) => JsonElement.Parse(json).GetProperty("v");
 
   [Theory]
   [InlineData("""{"v":"a\"b\\cé\nd"}""", "a\"b\\cé\nd")]

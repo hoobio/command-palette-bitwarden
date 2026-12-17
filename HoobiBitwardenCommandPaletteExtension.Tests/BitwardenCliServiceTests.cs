@@ -916,7 +916,7 @@ public class BitwardenCliServiceTests
     Assert.True(result.ContainsKey("MYKEY"));
   }
 
-  private static JsonElement Element(string json) => JsonDocument.Parse(json).RootElement;
+  private static JsonElement Element(string json) => JsonElement.Parse(json);
 
   [Fact]
   public void GetFolderName_ExistingFolder_ReturnsName()

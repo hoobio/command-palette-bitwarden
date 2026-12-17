@@ -369,7 +369,7 @@ public class CompanionWriteOpsTests
   public void EditableFromCache_OnlyWhenTheCacheKeepsEveryEditedValue()
   {
     static bool Check(Models.BitwardenItemType type, string fields, string uris = "[]") =>
-      BitwardenCliService.IsEditableFromCache(type, JsonDocument.Parse(fields).RootElement, JsonDocument.Parse($$"""{ "uris": {{uris}} }""").RootElement);
+      BitwardenCliService.IsEditableFromCache(type, JsonElement.Parse(fields), JsonElement.Parse($$"""{ "uris": {{uris}} }"""));
 
     Assert.True(Check(Models.BitwardenItemType.Login, """[{ "name": "a", "value": "1", "type": 0 }, { "name": "b", "value": "2", "type": 1 }]""", """[{ "uri": "x.com" }]"""));
     Assert.True(BitwardenCliService.IsEditableFromCache(Models.BitwardenItemType.SecureNote, null, null));
