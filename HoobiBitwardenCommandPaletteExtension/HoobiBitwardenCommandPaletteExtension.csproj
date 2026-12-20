@@ -113,6 +113,8 @@
 
   <PropertyGroup Condition="'$(Configuration)'!='Debug'">
     <PublishTrimmed>true</PublishTrimmed>
+    <!-- ILLink native PDB writer crashes with 0xC0000005 on the Svg.Skia 6 build -->
+    <TrimmerRemoveSymbols>true</TrimmerRemoveSymbols>
 
     <ILLinkTreatWarningsAsErrors>false</ILLinkTreatWarningsAsErrors>
   </PropertyGroup>
