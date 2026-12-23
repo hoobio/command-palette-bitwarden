@@ -155,7 +155,7 @@ jobs:
           exit 1
 
       - name: Generate coverage report
-        uses: danielpalme/ReportGenerator-GitHub-Action@fd404d06b34ea07a99ad9bf691bfc0b2cb9fcdb4 # 5
+        uses: danielpalme/ReportGenerator-GitHub-Action@9535cb1281eb2ecd399e00e357c7edeaab0403a7 # 5
         with:
           reports: ${{ github.workspace }}/coverage/**/coverage.cobertura.xml
           targetdir: ${{ github.workspace }}/coverage/report
