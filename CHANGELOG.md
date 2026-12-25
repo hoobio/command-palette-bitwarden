@@ -1,5 +1,37 @@
 # Changelog
 
+## [1.16.1](https://github.com/hoobio/command-palette-bitwarden/compare/v1.16.0...v1.16.1) (2026-12-25)
+
+
+### Miscellaneous Chores
+
+* **deps:** update all non-major dependencies ([#267](https://github.com/hoobio/command-palette-bitwarden/issues/267)) ([20165d7](https://github.com/hoobio/command-palette-bitwarden/commit/20165d7a649074646ced12abd063c4ed5d2fa25f))
+* **deps:** update all non-major dependencies ([#274](https://github.com/hoobio/command-palette-bitwarden/issues/274)) ([86d7c60](https://github.com/hoobio/command-palette-bitwarden/commit/86d7c60740c2d1b0114b23b239208a9098df9e6c))
+* **deps:** update all non-major dependencies ([#276](https://github.com/hoobio/command-palette-bitwarden/issues/276)) ([7fed3a1](https://github.com/hoobio/command-palette-bitwarden/commit/7fed3a1989ae16e3bd432995f3a43ccf0ab322f8))
+* **deps:** update all non-major dependencies ([#280](https://github.com/hoobio/command-palette-bitwarden/issues/280)) ([59ac1cc](https://github.com/hoobio/command-palette-bitwarden/commit/59ac1cc758a3075159b4469dd69356bac0fe0fba))
+* **deps:** update all non-major dependencies to 0.77.0 ([#277](https://github.com/hoobio/command-palette-bitwarden/issues/277)) ([dae59e4](https://github.com/hoobio/command-palette-bitwarden/commit/dae59e48c11f68bf00548ea05e0168eae58c0b99))
+* **deps:** update all non-major dependencies to 0.78.0 ([#281](https://github.com/hoobio/command-palette-bitwarden/issues/281)) ([bdd32ed](https://github.com/hoobio/command-palette-bitwarden/commit/bdd32edf28f21222a9ba6a293f0db7e1b0b4312d))
+* **deps:** update avalonia monorepo to 12.2.1 ([#268](https://github.com/hoobio/command-palette-bitwarden/issues/268)) ([fa118b7](https://github.com/hoobio/command-palette-bitwarden/commit/fa118b73ca5448ac64da114ccd0a37ff278bb7bb))
+* **deps:** update avalonia monorepo to 12.2.2 ([#271](https://github.com/hoobio/command-palette-bitwarden/issues/271)) ([d5f490a](https://github.com/hoobio/command-palette-bitwarden/commit/d5f490a5d7e83f6d7c4cb9dafbea544c25333a14))
+* **deps:** update azure/login action to v3.1.1 ([#278](https://github.com/hoobio/command-palette-bitwarden/issues/278)) ([1fd3482](https://github.com/hoobio/command-palette-bitwarden/commit/1fd34828c86c50d311831cf2ed4307920b730965))
+* **deps:** update dependency coverlet.collector to 10.1.1 ([#265](https://github.com/hoobio/command-palette-bitwarden/issues/265)) ([aac3022](https://github.com/hoobio/command-palette-bitwarden/commit/aac3022cb444e00dd4c7af3dc7589db8d1ce92cd))
+* **deps:** update dependency meziantou.analyzer to 3.0.341 ([#263](https://github.com/hoobio/command-palette-bitwarden/issues/263)) ([a654a56](https://github.com/hoobio/command-palette-bitwarden/commit/a654a562dd3689509d7d9628e08ccceb64fa22db))
+* **deps:** update dependency meziantou.analyzer to 3.0.360 ([#279](https://github.com/hoobio/command-palette-bitwarden/issues/279)) ([f6bf00f](https://github.com/hoobio/command-palette-bitwarden/commit/f6bf00fb5575a44ade193c6a032eb1b7d614d89e))
+* **deps:** update dependency microsoft.net.test.sdk to 18.13.0 ([#270](https://github.com/hoobio/command-palette-bitwarden/issues/270)) ([5f2ae15](https://github.com/hoobio/command-palette-bitwarden/commit/5f2ae15b46f853bec0a99e9c33c520629a6383f6))
+* **deps:** update dependency microsoft.windows.sdk.buildtools.msix to 1.7.261119100 ([#266](https://github.com/hoobio/command-palette-bitwarden/issues/266)) ([1831d8d](https://github.com/hoobio/command-palette-bitwarden/commit/1831d8df10b93e5857fccd90f3f7127b9fdf101b))
+* **deps:** update dependency svg.skia to v6 ([#275](https://github.com/hoobio/command-palette-bitwarden/issues/275)) ([133885a](https://github.com/hoobio/command-palette-bitwarden/commit/133885a2fb0253b9e79ac53b9417de81e4e999b8))
+* **deps:** update xunit-dotnet monorepo ([#269](https://github.com/hoobio/command-palette-bitwarden/issues/269)) ([c302f9e](https://github.com/hoobio/command-palette-bitwarden/commit/c302f9e19bc38400c85f68233e16ec9cb194c7e4))
+
+
+### Build System
+
+* 📦 target .NET 11 ([#273](https://github.com/hoobio/command-palette-bitwarden/issues/273)) ([8d1a942](https://github.com/hoobio/command-palette-bitwarden/commit/8d1a9423a37f82842de469b32d375d568612afeb))
+
+
+### Continuous Integration
+
+* 👷 run the PR title check on pull_request ([#272](https://github.com/hoobio/command-palette-bitwarden/issues/272)) ([3c913f5](https://github.com/hoobio/command-palette-bitwarden/commit/3c913f59eddb8c05115425d4de9387c1c905f7f1))
+
 ## [1.16.0](https://github.com/hoobio/command-palette-bitwarden/compare/v1.15.0...v1.16.0) (2026-11-16)
 
 
