@@ -38,7 +38,7 @@ internal sealed partial class BitwardenCliService
         ? await RunBiometricCliUnlockAsync(onStatus)
         : await DesktopIpcService.TryBiometricUnlockAsync(DataFileFolder, onStatus);
       if (string.IsNullOrEmpty(sessionKey))
-        return (false, "Biometric unlock was cancelled or unavailable");
+        return (false, null);
 
       AcceptSession(sessionKey);
       DebugLogService.Log("Unlock", "Biometric unlock successful, session key obtained");
@@ -48,6 +48,8 @@ internal sealed partial class BitwardenCliService
     catch (Exception ex)
     {
       DebugLogService.Log("Unlock", $"UnlockWithBiometricsAsync exception: {ex.GetType().Name}: {ex.Message}");
+      if (ex.Message.Contains("not logged in", StringComparison.OrdinalIgnoreCase))
+        ResetToLoggedOut();
       return (false, ex.Message);
     }
   }
@@ -60,19 +62,16 @@ internal sealed partial class BitwardenCliService
       bool success;
       if (await UseCliForBiometricsAsync())
       {
+        var before = _sessionKey;
         var sessionKey = await RunBiometricCliUnlockAsync(onStatus);
-        success = sessionKey != null;
-        if (sessionKey != null)
-          ReplaceVerifiedSession(sessionKey);
+        success = sessionKey != null && ReplaceVerifiedSession(sessionKey, before);
       }
       else
       {
         success = await DesktopIpcService.TryBiometricVerifyAsync(DataFileFolder, onStatus);
       }
 
-      return success
-        ? (true, null)
-        : (false, "Biometric verification was cancelled or denied");
+      return (success, null);
     }
     catch (Exception ex)
     {
@@ -84,7 +83,7 @@ internal sealed partial class BitwardenCliService
   private async Task<bool> UseCliForBiometricsAsync()
   {
     if (DesktopIpcService.GetActiveUserId(DataFileFolder) == null)
-      return false;
+      throw new InvalidOperationException("No Bitwarden account is signed in to the CLI");
 
     var desktop = await DesktopVersionLookup();
     await IsCliAvailableAsync();
@@ -140,7 +139,7 @@ internal sealed partial class BitwardenCliService
       if (started)
         return null;
       throw new InvalidOperationException(declined
-        ? "Windows Hello is not available from Bitwarden Desktop - unlock the Desktop app, sign in to the same account and turn on its Windows Hello unlock"
+        ? "Windows Hello is not available from Bitwarden Desktop - unlock the Desktop app, sign in to the same account and turn on its Windows Hello unlock (the CLI finds only a standard Desktop install, not Microsoft Store or portable)"
         : stderr.Trim() is { Length: > 0 } error ? error : "Windows Hello unlock failed");
     }
     catch (OperationCanceledException ex)

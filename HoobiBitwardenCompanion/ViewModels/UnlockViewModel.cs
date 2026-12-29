@@ -47,11 +47,10 @@ internal sealed partial class UnlockViewModel(PipeChannel channel, bool remember
     var reply = IpcJson.Read(await Channel.RequestAsync(Ops.Unlock, IpcJson.ToElement(request, IpcJson.Default.UnlockRequest), Timeout.InfiniteTimeSpan), IpcJson.Default.UnlockResponse);
     if (reply.Success || reply.LoggedOut)
       return true;
-    // The Windows Hello prompt already showed its own outcome, so a cancel or failure returns to the password box without an error.
+    // A cancelled Windows Hello prompt already showed its own outcome and has no error.
+    ErrorMessage = reply.Error ?? (_biometric ? null : "Unlock failed");
     if (_biometric)
       RequestInputFocus();
-    else
-      ErrorMessage = reply.Error ?? "Unlock failed";
     return false;
   }
 }

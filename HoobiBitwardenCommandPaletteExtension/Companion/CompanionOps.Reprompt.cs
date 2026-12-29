@@ -51,7 +51,7 @@ internal sealed partial class CompanionOps
     {
       return new RepromptConfirmResponse(false, verification.CooldownSeconds > 0
         ? $"Too many failed attempts. Try again in {verification.CooldownSeconds}s."
-        : biometric ? "Windows Hello verification failed" : "Incorrect master password. Please try again.");
+        : biometric ? verification.Error : "Incorrect master password. Please try again.");
     }
 
     if (!_pendingReprompts.TryRemove(token, out _))

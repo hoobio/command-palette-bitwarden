@@ -593,6 +593,25 @@ public class LoginRepromptWindowTests(AvaloniaSession session)
     coordinator.ShowReprompt(0, "tok", "GitHub", true).Close();
   });
 
+  [Theory]
+  [InlineData(null)]
+  [InlineData("Update the Bitwarden CLI")]
+  public Task Reprompt_WindowsHelloFailed_ReturnsToThePasswordWithTheReason(string? error) => session.RunAsync(async () =>
+  {
+    var extension = new FakeExtension { Confirm = new RepromptConfirmResponse(false, error) };
+    using var pair = new ChannelPair(extension.HandleAsync);
+    using var coordinator = NewCoordinator(pair);
+
+    var window = coordinator.ShowReprompt(0, "tok", "GitHub", true);
+    var focusRequests = 0;
+    window.ViewModel!.InputFocusRequested += () => focusRequests++;
+    await window.ViewModel.SubmitBiometricAsync();
+
+    Assert.Equal(error, window.ViewModel.ErrorMessage);
+    Assert.Equal(1, focusRequests);
+    window.Close();
+  });
+
   [Fact]
   public Task Reprompt_ClosingWithoutConfirming_SendsCancelReprompt_AndClearsThePassword() => session.RunAsync(async () =>
   {

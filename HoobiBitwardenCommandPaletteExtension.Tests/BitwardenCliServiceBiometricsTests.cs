@@ -91,7 +91,7 @@ public sealed class BitwardenCliServiceBiometricsTests : IDisposable
     var process = StillRunning(Started, Prompt);
     _factory.Enqueue(process);
 
-    Assert.Equal((false, "Biometric unlock was cancelled or unavailable"), await _svc.UnlockWithBiometricsAsync());
+    Assert.Equal((false, null), await _svc.UnlockWithBiometricsAsync());
     Assert.True(process.Killed);
     Assert.False(_svc.IsUnlocked);
   }
@@ -107,6 +107,7 @@ public sealed class BitwardenCliServiceBiometricsTests : IDisposable
 
     Assert.False(success);
     Assert.StartsWith("Windows Hello is not available from Bitwarden Desktop", error);
+    Assert.Contains("Microsoft Store or portable", error);
     Assert.True(process.Killed);
   }
 
@@ -117,6 +118,98 @@ public sealed class BitwardenCliServiceBiometricsTests : IDisposable
     _factory.Enqueue(new FakeCliProcess(stderr: "You are not logged in.\n", exitCode: 1));
 
     Assert.Equal((false, "You are not logged in."), await _svc.UnlockWithBiometricsAsync());
+    Assert.Equal(VaultStatus.Unauthenticated, _svc.LastStatus);
+  }
+
+  [Fact]
+  public async Task Verify_NotLoggedInError_LeavesTheSession()
+  {
+    _svc.SetSession("old_key");
+    EnqueueVersion();
+    _factory.Enqueue(new FakeCliProcess(stderr: "You are not logged in.\n", exitCode: 1));
+
+    Assert.Equal((false, "You are not logged in."), await _svc.VerifyWithBiometricsAsync());
+    Assert.True(_svc.IsUnlocked);
+  }
+
+  [Fact]
+  public async Task Verify_LockedDuringThePrompt_StaysLocked()
+  {
+    _svc.SetSession("old_key");
+    EnqueueVersion();
+    var process = StillRunning(Started);
+    _factory.Enqueue(process);
+    var verification = _svc.VerifyWithBiometricsAsync();
+    await WaitForUnlockCommandAsync();
+
+    _svc.ClearSession();
+    Finish(process, "new_key\n");
+
+    Assert.Equal((false, null), await verification);
+    Assert.False(_svc.IsUnlocked);
+  }
+
+  [Fact]
+  public async Task VerifyMasterPassword_LockedWhileTheCliRuns_StaysLocked()
+  {
+    _svc.SetSession("old_key");
+    var process = StillRunning();
+    _factory.Enqueue(process);
+    var verification = _svc.VerifyMasterPasswordAsync("pass");
+    await WaitForUnlockCommandAsync();
+
+    _svc.ClearSession();
+    Finish(process, "new_key\n");
+
+    Assert.False(await verification);
+    Assert.False(_svc.IsUnlocked);
+  }
+
+  [Fact]
+  public async Task SessionError_FromAnOlderKey_KeepsTheNewerKey()
+  {
+    _svc.SetSession("old_key");
+    var process = StillRunning();
+    _factory.Enqueue(process);
+
+    await Assert.ThrowsAsync<InvalidOperationException>(async () =>
+    {
+      var load = _svc.LoadCollectionsAsync();
+      _svc.SetSession("new_key");
+      process.StderrStream.Enqueue("Vault is locked.\n");
+      Finish(process, "");
+      await load;
+    });
+
+    Assert.True(_svc.IsUnlocked);
+  }
+
+  [Fact]
+  public async Task SessionError_FromTheCurrentKey_LocksTheVault()
+  {
+    _svc.SetSession("old_key");
+    _factory.Enqueue(new FakeCliProcess(stderr: "Vault is locked.\n", exitCode: 1));
+
+    await Assert.ThrowsAsync<InvalidOperationException>(() => _svc.LoadCollectionsAsync());
+    Assert.False(_svc.IsUnlocked);
+  }
+
+  private async Task WaitForUnlockCommandAsync()
+  {
+    var deadline = DateTime.UtcNow.AddSeconds(30);
+    while (_factory.LastArgs?.StartsWith("unlock", StringComparison.Ordinal) != true)
+    {
+      Assert.True(DateTime.UtcNow < deadline, "The CLI unlock never started");
+      await Task.Delay(10);
+    }
+  }
+
+  private static void Finish(FakeCliProcess process, string stdout)
+  {
+    if (stdout.Length > 0)
+      process.StdoutStream.Enqueue(stdout);
+    process.StdoutStream.Complete();
+    process.StderrStream.Complete();
   }
 
   [Fact]
@@ -174,7 +267,7 @@ public sealed class BitwardenCliServiceBiometricsTests : IDisposable
     EnqueueVersion();
     _factory.Enqueue(StillRunning(Started, Prompt));
 
-    Assert.Equal((false, "Biometric verification was cancelled or denied"), await _svc.VerifyWithBiometricsAsync());
+    Assert.Equal((false, null), await _svc.VerifyWithBiometricsAsync());
     Assert.True(_svc.IsUnlocked);
   }
 }

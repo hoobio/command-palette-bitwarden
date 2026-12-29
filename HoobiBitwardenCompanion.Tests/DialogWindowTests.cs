@@ -29,10 +29,12 @@ public class DialogWindowTests(AvaloniaSession session)
     }
   }
 
-  [Fact]
-  public Task Unlock_WindowsHelloCancelled_ReturnsToThePasswordWithoutAnError() => session.RunAsync(async () =>
+  [Theory]
+  [InlineData(null)]
+  [InlineData("Update the Bitwarden CLI")]
+  public Task Unlock_WindowsHelloFailed_ReturnsToThePasswordWithTheReason(string? error) => session.RunAsync(async () =>
   {
-    var extension = new FakeExtension { Unlock = new(false, "Biometric unlock was cancelled or unavailable") };
+    var extension = new FakeExtension { Unlock = new(false, error) };
     using var pair = new ChannelPair(extension.HandleAsync);
     using var coordinator = new WindowCoordinator(pair.CompanionInput, pair.CompanionOutput);
     coordinator.ReturnForeground = _ => { };
@@ -43,7 +45,7 @@ public class DialogWindowTests(AvaloniaSession session)
     window.ViewModel!.InputFocusRequested += () => focusRequests++;
     await window.ViewModel.SubmitBiometricAsync();
 
-    Assert.Null(window.ViewModel.ErrorMessage);
+    Assert.Equal(error, window.ViewModel.ErrorMessage);
     Assert.Equal(1, focusRequests);
     Assert.Same(window, coordinator.ShowUnlock());
     window.Close();

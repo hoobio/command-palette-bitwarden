@@ -798,6 +798,7 @@ internal sealed partial class BitwardenCliService
     DebugLogService.Log("Reprompt", "Verifying master password for re-prompt");
     try
     {
+      var before = _sessionKey;
       var psi = CliStartInfo("unlock --passwordenv BW_MP --raw");
       psi.Environment["BW_MP"] = password;
       psi.Environment["BW_NOINTERACTION"] = "true";
@@ -813,10 +814,8 @@ internal sealed partial class BitwardenCliService
         _ = await stderrTask;
 
         var key = stdout.Trim();
-        var valid = !string.IsNullOrEmpty(key) && !key.Contains(' ');
+        var valid = !string.IsNullOrEmpty(key) && !key.Contains(' ') && ReplaceVerifiedSession(key, before);
         DebugLogService.Log("Reprompt", $"Password verification: {(valid ? "success" : "failed")}");
-        if (valid)
-          ReplaceVerifiedSession(key);
         return valid;
       }
       finally
@@ -831,11 +830,19 @@ internal sealed partial class BitwardenCliService
     }
   }
 
-  private void ReplaceVerifiedSession(string sessionKey)
+  private bool ReplaceVerifiedSession(string sessionKey, ProtectedSecret? before)
   {
-    ReplaceSessionKey(sessionKey);
+    var secret = ProtectedSecret.From(sessionKey);
+    if (Interlocked.CompareExchange(ref _sessionKey, secret, before) != before)
+    {
+      secret?.Dispose();
+      return false;
+    }
+    before?.Dispose();
+    UpdateLiveSync();
     if (_settings?.RememberSession.Value == true)
       SessionStore.Save(sessionKey);
+    return true;
   }
 
   private void ResetToLoggedOut()
@@ -1796,6 +1803,7 @@ internal sealed partial class BitwardenCliService
     var logged = verbOnlyLog ? args.Split(' ')[0] : args;
     DebugLogService.Log("CLI", $"RunCliAsync: bw {logged}");
     var sw = System.Diagnostics.Stopwatch.StartNew();
+    var startedWith = _sessionKey;
     using var lease = NewCliLease(args, timeoutMs, onProcessEnd, stdin != null, logged);
     var buffer = GC.AllocateUninitializedArray<byte>(CliReadBufferBytes, pinned: true);
     var owned = true;
@@ -1886,7 +1894,7 @@ internal sealed partial class BitwardenCliService
       if (IsSessionInvalidError(errorText))
       {
         DebugLogService.Log("CLI", verbOnlyLog ? $"Session invalid detected in bw {logged}" : $"Session invalid detected in bw {args}: '{errorText}'");
-        HandleInvalidSession();
+        HandleInvalidSession(startedWith);
         throw new InvalidOperationException("Session expired - vault is locked");
       }
 
@@ -1998,8 +2006,10 @@ internal sealed partial class BitwardenCliService
     return KnownPublicServers.Contains(trimmed) ? trimmed : "[custom server]";
   }
 
-  private void HandleInvalidSession()
+  private void HandleInvalidSession(ProtectedSecret? startedWith)
   {
+    if (HasNewerSessionKey(startedWith))
+      return;
     var rememberSession = _settings?.RememberSession.Value == true;
     DebugLogService.Log("Session", rememberSession
       ? "HandleInvalidSession: clearing session and cache (preserving stored credential, rememberSession=True)"

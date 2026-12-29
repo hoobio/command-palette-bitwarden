@@ -50,7 +50,7 @@ public class CompanionOpsTests : IDisposable
         verifyBiometric: () =>
         {
           BiometricPrompts++;
-          return Task.FromResult(BiometricVerifies);
+          return Task.FromResult((BiometricVerifies, (string?)null));
         },
         biometricEnabled: () => BiometricEnabled);
     }
