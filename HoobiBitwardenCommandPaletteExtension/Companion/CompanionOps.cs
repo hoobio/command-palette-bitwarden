@@ -33,7 +33,7 @@ internal sealed partial class CompanionOps : IDisposable
   private readonly Action<string, bool> _copyText;
   private readonly Action<string> _openUrl;
   private readonly Func<Task<List<VaultCollection>?>> _loadCollections;
-  private readonly Func<Task<bool>> _verifyBiometric;
+  private readonly Func<Task<(bool Success, string? Error)>> _verifyBiometric;
   private readonly Func<bool> _biometricEnabled;
   private readonly Func<bool> _desktopReachable;
   private readonly Lazy<AppUpdateService> _updates;
@@ -48,7 +48,7 @@ internal sealed partial class CompanionOps : IDisposable
     Action<string, bool>? copyText = null,
     Action<string>? openUrl = null,
     Func<Task<List<VaultCollection>?>>? loadCollections = null,
-    Func<Task<bool>>? verifyBiometric = null,
+    Func<Task<(bool Success, string? Error)>>? verifyBiometric = null,
     Func<bool>? biometricEnabled = null,
     AppUpdateService? updates = null,
     Func<bool>? desktopReachable = null)
@@ -56,7 +56,7 @@ internal sealed partial class CompanionOps : IDisposable
     _service = service;
     _desktopReachable = desktopReachable ?? (() => DesktopIpcService.IsDesktopReachable());
     _updates = new Lazy<AppUpdateService>(() => updates ?? AppUpdateService.CreateDefault());
-    _verifyBiometric = verifyBiometric ?? (async () => (await service.VerifyWithBiometricsAsync()).Success);
+    _verifyBiometric = verifyBiometric ?? (() => service.VerifyWithBiometricsAsync());
     _biometricEnabled = biometricEnabled ?? (() => service.Settings?.UseDesktopIntegration.Value == true);
     _verifyPassword = verifyPassword ?? service.VerifyMasterPasswordAsync;
     _copySecret = copySecret ?? SecureClipboardService.CopySensitive;
@@ -429,10 +429,12 @@ internal sealed partial class CompanionOps : IDisposable
       if (cooldown > 0 || (!biometric && string.IsNullOrEmpty(password)))
         return new RepromptResponse(false, cooldown);
 
-      if (!await (biometric ? _verifyBiometric() : _verifyPassword(password!)))
+      var (verified, error) = biometric ? await _verifyBiometric() : (await _verifyPassword(password!), null);
+      if (!verified)
       {
-        RepromptGrace.RecordFailure();
-        return new RepromptResponse(false, RepromptGrace.GetCooldownSecondsRemaining());
+        if (!biometric || error == null)
+          RepromptGrace.RecordFailure();
+        return new RepromptResponse(false, RepromptGrace.GetCooldownSecondsRemaining(), Error: error);
       }
 
       RepromptGrace.RecordVerification(item.Id);

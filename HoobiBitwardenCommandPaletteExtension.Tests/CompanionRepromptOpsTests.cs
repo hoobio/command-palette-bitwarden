@@ -15,6 +15,7 @@ public class CompanionRepromptOpsTests : IDisposable
   private readonly CompanionOps _ops;
   private bool _biometricEnabled;
   private bool _biometricVerifies;
+  private string? _biometricError;
 
   public CompanionRepromptOpsTests()
   {
@@ -22,7 +23,7 @@ public class CompanionRepromptOpsTests : IDisposable
     _service = new BitwardenCliService { DataFileOverride = Path.Combine(Path.GetTempPath(), $"bw_missing_{Guid.NewGuid():N}.json") };
     _service.LoadTestData([new BitwardenItem { Id = _id, Name = "GitHub", Type = BitwardenItemType.Login, Reprompt = 1 }], [], []);
     _service.SetSession("session-key");
-    _ops = new CompanionOps(_service, password => Task.FromResult(password == "correct"), verifyBiometric: () => Task.FromResult(_biometricVerifies), biometricEnabled: () => _biometricEnabled);
+    _ops = new CompanionOps(_service, password => Task.FromResult(password == "correct"), verifyBiometric: () => Task.FromResult((_biometricVerifies, _biometricError)), biometricEnabled: () => _biometricEnabled);
   }
 
   public void Dispose()
@@ -132,16 +133,35 @@ public class CompanionRepromptOpsTests : IDisposable
     Assert.Equal(1, runs);
   }
 
-  [Fact]
-  public async Task Confirm_BiometricFailure_ReportsIt_AndKeepsTheToken()
+  [Theory]
+  [InlineData(null)]
+  [InlineData("Update the Bitwarden CLI")]
+  public async Task Confirm_BiometricFailure_PassesOnTheReason_AndKeepsTheToken(string? error)
   {
     _biometricEnabled = true;
+    _biometricError = error;
     var token = _ops.RegisterReprompt(_id, () => { }, 0).Token;
 
     var reply = await ConfirmOpAsync(_ops, new RepromptConfirmRequest(token, null, true));
 
-    Assert.Equal(new RepromptConfirmResponse(false, "Windows Hello verification failed"), reply);
+    Assert.Equal(new RepromptConfirmResponse(false, error), reply);
     Assert.Equal(1, _ops.PendingRepromptCount);
+  }
+
+  [Theory]
+  [InlineData(null, false)]
+  [InlineData("Update the Bitwarden CLI", true)]
+  public async Task Confirm_RepeatedBiometricFailures_CountOnlyWhenWindowsHelloRan(string? error, bool passwordStillAccepted)
+  {
+    _biometricEnabled = true;
+    _biometricError = error;
+    var token = _ops.RegisterReprompt(_id, () => { }, 0).Token;
+    for (var i = 0; i < 5; i++)
+      await ConfirmOpAsync(_ops, new RepromptConfirmRequest(token, null, true));
+
+    var reply = await ConfirmOpAsync(_ops, new RepromptConfirmRequest(token, "correct"));
+
+    Assert.Equal(passwordStillAccepted, reply.Success);
   }
 
   [Fact]

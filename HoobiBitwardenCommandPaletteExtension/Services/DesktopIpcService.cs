@@ -1,6 +1,7 @@
 using System;
 using System.Buffers.Binary;
 using System.Collections.Concurrent;
+using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Runtime.InteropServices;
@@ -31,6 +32,7 @@ internal static partial class DesktopIpcService
 {
   private const int ConnectTimeoutMs = 5_000;
   private const int ProbeTimeoutMs = 200;
+  private const string DesktopNotRunningMessage = "Bitwarden Desktop app is not running (versions before 2026.11.1 also need 'Allow browser integration' turned on)";
 
   private static readonly TimeSpan ProbeCacheLifetime = TimeSpan.FromSeconds(5);
   private static readonly Lock ProbeLock = new();
@@ -68,6 +70,31 @@ internal static partial class DesktopIpcService
     catch (Exception ex) when (ex is TimeoutException or IOException or UnauthorizedAccessException)
     {
       return false;
+    }
+  }
+
+  internal static async Task<Version?> GetDesktopVersionAsync()
+  {
+    using var pipe = new NamedPipeClientStream(".", GetWindowsPipeName(), PipeDirection.InOut, PipeOptions.Asynchronous);
+    try
+    {
+      await pipe.ConnectAsync(ConnectTimeoutMs);
+    }
+    catch (TimeoutException ex)
+    {
+      throw new IOException(DesktopNotRunningMessage, ex);
+    }
+
+    try
+    {
+      if (!GetNamedPipeServerProcessId(pipe.SafePipeHandle, out var pid))
+        throw new System.ComponentModel.Win32Exception(Marshal.GetLastPInvokeError());
+      return Version.TryParse(FileVersionInfo.GetVersionInfo(GetProcessImagePath(pid)!).FileVersion, out var version) ? version : null;
+    }
+    catch (Exception ex) when (ex is System.ComponentModel.Win32Exception or IOException)
+    {
+      DebugLogService.Log("Biometric", $"Could not read the Desktop version: {ex.GetType().Name}: {ex.Message}");
+      return null;
     }
   }
 
@@ -213,7 +240,7 @@ internal static partial class DesktopIpcService
     return (iv, ciphertext, HMACSHA256.HashData(key.AsSpan(32, 32), [.. iv, .. ciphertext]));
   }
 
-  private static string? GetActiveUserId(string? dataDirectory)
+  internal static string? GetActiveUserId(string? dataDirectory)
   {
     try
     {
@@ -338,7 +365,7 @@ internal static partial class DesktopIpcService
       }
       catch (OperationCanceledException ex)
       {
-        throw new IOException("Bitwarden Desktop app is not running or 'Allow browser integration' is disabled", ex);
+        throw new IOException(DesktopNotRunningMessage, ex);
       }
 
       // ponytail: log-only, Store (MSIX) and portable Desktop signers are unverified; block once they are known

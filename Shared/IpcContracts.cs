@@ -271,7 +271,7 @@ internal sealed record TotpResponse(string Code, int Remaining, int Period);
 
 internal sealed record GraceDto(DateTime ExpiresUtc, int Seconds);
 
-internal sealed record RepromptResponse(bool Verified, int CooldownSeconds, JsonElement? Result = null, GraceDto? Grace = null);
+internal sealed record RepromptResponse(bool Verified, int CooldownSeconds, JsonElement? Result = null, GraceDto? Grace = null, string? Error = null);
 
 internal sealed record FieldDto(string Key, string Label, string Group, string? Value, bool IsSecret, bool CanOpen = false, bool IsMultiline = false);
 

@@ -992,7 +992,7 @@ internal sealed partial class ItemViewModel : ObservableObject, IDisposable
 
   private static string DescribeFailedReprompt(RepromptResponse result, bool biometric) => result.CooldownSeconds > 0
     ? $"Too many failed attempts. Try again in {result.CooldownSeconds}s."
-    : biometric ? "Windows Hello verification was cancelled or denied." : "Incorrect master password.";
+    : result.Error ?? (biometric ? "Windows Hello verification was cancelled or denied." : "Incorrect master password.");
 
   internal static string GlyphFor(int type) => type switch
   {

@@ -31,7 +31,7 @@ internal sealed partial class CompanionOps
     if (_service.LastStatus == VaultStatus.Unauthenticated)
       return new UnlockResponse(false, "You are not logged in", LoggedOut: true);
     if (biometric)
-      return new UnlockResponse(false, error ?? "Windows Hello unlock failed");
+      return new UnlockResponse(false, error);
     return new UnlockResponse(false, error?.Contains("key", StringComparison.OrdinalIgnoreCase) == true ? "Invalid password entered" : error ?? "Unlock failed");
   }
 
