@@ -60,9 +60,9 @@ internal sealed partial class BitwardenCliService
     try
     {
       bool success;
+      var before = _sessionKey;
       if (await UseCliForBiometricsAsync())
       {
-        var before = _sessionKey;
         var sessionKey = await RunBiometricCliUnlockAsync(onStatus);
         success = sessionKey != null && ReplaceVerifiedSession(sessionKey, before);
       }

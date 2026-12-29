@@ -1065,7 +1065,7 @@ internal sealed partial class HoobiBitwardenCommandPaletteExtensionPage : Dynami
                 if (!success)
                 {
                     _biometricClickFailed = true;
-                    _errorMessage = error ?? "Windows Hello unlock failed";
+                    _errorMessage = error ?? "Windows Hello unlock was cancelled";
                     _handlingAction = false;
                     IsLoading = false;
                     _currentItems = BuildLockedItems();

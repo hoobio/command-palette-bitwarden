@@ -261,6 +261,22 @@ public sealed class BitwardenCliServiceBiometricsTests : IDisposable
   }
 
   [Fact]
+  public async Task Verify_SessionChangesBeforeTheCliStarts_Fails()
+  {
+    _svc.SetSession("old_key");
+    _svc.DesktopVersionLookup = () =>
+    {
+      _svc.SetSession("newer_key");
+      return Task.FromResult<Version?>(new Version(2026, 11, 2));
+    };
+    EnqueueVersion();
+    _factory.Enqueue(new FakeCliProcess(stdout: "late_key\n", stderr: Started));
+
+    Assert.Equal((false, null), await _svc.VerifyWithBiometricsAsync());
+    Assert.Equal("newer_key", _factory.LastPsi!.Environment["BW_SESSION"]);
+  }
+
+  [Fact]
   public async Task Verify_Cancelled_KeepsTheSession()
   {
     _svc.SetSession("old_key");
