@@ -1,5 +1,18 @@
 # Changelog
 
+## [1.16.2](https://github.com/hoobio/command-palette-bitwarden/compare/v1.16.1...v1.16.2) (2026-12-29)
+
+
+### Bug Fixes
+
+* unlock with Windows Hello on Desktop 2026.11.1 and later ([#288](https://github.com/hoobio/command-palette-bitwarden/issues/288)) ([b321ae5](https://github.com/hoobio/command-palette-bitwarden/commit/b321ae568754f37f0d721faefd429f24b199a6fc))
+
+
+### Miscellaneous Chores
+
+* **deps:** update dependency meziantou.analyzer to 3.0.364 ([#284](https://github.com/hoobio/command-palette-bitwarden/issues/284)) ([6df68b7](https://github.com/hoobio/command-palette-bitwarden/commit/6df68b7a8567840bbb71157ae316c4d33a126fdb))
+* **deps:** update dependency meziantou.analyzer to 3.0.365 ([#287](https://github.com/hoobio/command-palette-bitwarden/issues/287)) ([1d17181](https://github.com/hoobio/command-palette-bitwarden/commit/1d171810539c32845103579ea0abe73890e33d4e))
+
 ## [1.16.1](https://github.com/hoobio/command-palette-bitwarden/compare/v1.16.0...v1.16.1) (2026-12-27)
 
 
