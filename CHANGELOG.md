@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.16.3](https://github.com/hoobio/command-palette-bitwarden/compare/v1.16.2...v1.16.3) (2027-01-01)
+
+
+### Miscellaneous Chores
+
+* **deps:** update all non-major dependencies ([#291](https://github.com/hoobio/command-palette-bitwarden/issues/291)) ([f70bf52](https://github.com/hoobio/command-palette-bitwarden/commit/f70bf52f4af422501d7a470045b92b9e934e31f0))
+* **deps:** update dependency meziantou.analyzer to 3.0.366 ([#289](https://github.com/hoobio/command-palette-bitwarden/issues/289)) ([4f84556](https://github.com/hoobio/command-palette-bitwarden/commit/4f84556470c24a33f0c06d5f274b7e0804ce3970))
+
 ## [1.16.2](https://github.com/hoobio/command-palette-bitwarden/compare/v1.16.1...v1.16.2) (2026-12-29)
 
 
